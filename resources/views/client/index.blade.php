@@ -58,7 +58,9 @@
                     <i class="fa fa-balance-scale fa-3x text-primary"></i>
                     <div class="ms-3 text-end">
                         <p class="mb-2 text-muted small fw-bold text-uppercase">Active Matters</p>
-                        <h4 class="mb-0 text-white">{{ str_pad($activeMattersCount, 2, '0', STR_PAD_LEFT) }}</h4>
+                                                <h4 class="mb-0 text-white">$30,850</h4>
+
+                        <!-- <h4 class="mb-0 text-white">{{ str_pad($activeMattersCount, 2, '0', STR_PAD_LEFT) }}</h4> -->
                     </div>
                 </div>
             </div>

@@ -39,11 +39,11 @@
                             </div>
                         </div>
 
-                        <div class="mb-4 form-check">
+                        <!-- <div class="mb-4 form-check">
                             <input type="checkbox" class="form-check-input" id="confirmation">
                             <label class="form-check-label text-white-50 small" for="confirmation">Send automatic email
                                 notification to client</label>
-                        </div>
+                        </div> -->
                         <button type="submit" class="btn btn-primary px-4">
                             <i class="fa fa-check me-2"></i>Booking Appointment
                         </button>
