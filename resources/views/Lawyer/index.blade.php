@@ -45,12 +45,12 @@
     </div>
     <!-- Summary Cards End -->
 
-    <!-- My Cases Section Start -->
+    <!-- My Cases Section Start - Enhanced with Master Docket -->
     <div class="container-fluid pt-4 px-0">
-        <div class="bg-secondary text-start rounded p-4 shadow">
+        <div class="bg-secondary text-start rounded p-4 shadow mb-4">
             <div class="d-flex align-items-center justify-content-between mb-4 border-bottom border-dark pb-3">
-                <h5 class="mb-0 text-white"><i class="fa fa-briefcase text-primary me-2"></i>My Cases</h5>
-                <a href="#" class="btn btn-sm btn-outline-primary rounded-pill px-3">View All Cases</a>
+                <h5 class="mb-0 text-white"><i class="fa fa-briefcase text-primary me-2"></i>My Case Docket</h5>
+                <span class="badge bg-primary text-dark px-3 py-2">{{ $allCases->count() }} Total Cases</span>
             </div>
 
             @if(session('success'))
@@ -68,59 +68,160 @@
             @endif
 
             <div class="table-responsive">
-                <table class="table text-start align-middle table-hover mb-0">
+                <table class="table text-start align-middle table-dark table-hover mb-0 luxury-table">
                     <thead>
-                        <tr class="text-primary border-bottom border-dark">
-                            <th scope="col">Case Title</th>
-                            <th scope="col">Client Name</th>
-                            <th scope="col">Status</th>
-                            <th scope="col" class="text-end">Action</th>
+                        <tr class="text-muted small text-uppercase">
+                            <th>Case ID</th>
+                            <th>Client</th>
+                            <th>Type</th>
+                            <th>Status</th>
+                            <th>Created Date</th>
+                            <th class="text-end">Action</th>
                         </tr>
                     </thead>
                     <tbody>
                         @forelse($allCases as $case)
-                            <tr class="border-bottom border-dark">
-                                <td class="text-white fw-bold">{{ $case->case_type }}</td>
-                                <td class="text-white-50">{{ $case->client->name ?? $case->full_name }}</td>
+                            <tr>
+                                <td class="text-primary fw-bold small">#LEX-{{ str_pad($case->id, 4, '0', STR_PAD_LEFT) }}</td>
+                                <td class="small text-white">{{ $case->client->name ?? $case->full_name }}</td>
+                                <td class="small">{{ $case->case_type }}</td>
                                 <td>
-                                    @if($case->status == 'pending')
-                                        <span class="badge bg-dark border border-primary text-primary px-3 mt-1">Pending</span>
-                                    @elseif($case->status == 'active')
-                                        <span class="badge bg-primary text-dark px-3 mt-1">Open</span>
+                                    @if($case->status == 'active')
+                                        <span class="badge bg-success-subtle text-success border border-success px-3 text-uppercase">Active</span>
+                                    @elseif($case->status == 'pending')
+                                        <span class="badge bg-warning-subtle text-warning border border-warning px-3 text-uppercase">Pending</span>
                                     @elseif($case->status == 'rejected')
-                                        <span class="badge bg-danger text-white px-3 mt-1">Rejected</span>
+                                        <span class="badge bg-danger-subtle text-danger border border-danger px-3 text-uppercase">Rejected</span>
                                     @else
-                                        <span
-                                            class="badge bg-secondary border border-light text-light px-3 mt-1">{{ ucfirst($case->status) }}</span>
+                                        <span class="badge bg-secondary-subtle text-muted border border-secondary px-3 text-uppercase">{{ $case->status }}</span>
                                     @endif
                                 </td>
-                                <td class="text-end">
-                                    <div class="d-flex justify-content-end gap-2">
-                                        @if($case->status == 'pending')
-                                            <form action="{{ route('Lawyer.cases.approve', $case->id) }}" method="POST">
-                                                @csrf
-                                                <button type="submit"
-                                                    class="btn btn-sm btn-success py-1 px-3 rounded-pill">Approve</button>
-                                            </form>
-                                            <form action="{{ route('Lawyer.cases.reject', $case->id) }}" method="POST">
-                                                @csrf
-                                                <button type="submit"
-                                                    class="btn btn-sm btn-danger py-1 px-3 rounded-pill">Reject</button>
-                                            </form>
-                                        @endif
-                                        <a class="btn btn-sm btn-outline-primary py-1 px-3" href="{{ route('Lawyer.cases.show', $case->id) }}">View Case</a>
-                                    </div>
+                                <td class="small text-muted">{{ $case->created_at->format('Y-m-d') }}</td>
+                                <td class="text-end text-nowrap">
+                                    <a href="{{ route('Lawyer.cases.show', $case->id) }}" class="btn btn-sm btn-outline-primary">
+                                        <i class="fa fa-eye me-1"></i>View
+                                    </a>
                                 </td>
                             </tr>
                         @empty
                             <tr>
-                                <td colspan="4" class="text-center text-muted py-4">No cases found.</td>
+                                <td colspan="6" class="text-center py-4 text-muted">No cases assigned yet.</td>
                             </tr>
                         @endforelse
                     </tbody>
                 </table>
             </div>
         </div>
+
+        <!-- Active Cases Section -->
+        <div class="bg-secondary text-start rounded p-4 shadow mb-4">
+            <h5 class="mb-4 text-white border-bottom border-dark pb-3">
+                <i class="fa fa-check-double text-success me-2"></i>Active Cases ({{ $activeCases->count() }})
+            </h5>
+            <div class="table-responsive">
+                <table class="table text-start align-middle table-dark table-hover mb-0">
+                    <thead>
+                        <tr class="text-muted small text-uppercase">
+                            <th>Case ID</th>
+                            <th>Client</th>
+                            <th>Type</th>
+                            <th>Start Date</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @forelse($activeCases as $case)
+                            <tr>
+                                <td class="text-primary fw-bold small">#LEX-{{ str_pad($case->id, 4, '0', STR_PAD_LEFT) }}</td>
+                                <td class="small text-white">{{ $case->client->name ?? $case->full_name }}</td>
+                                <td class="small">{{ $case->case_type }}</td>
+                                <td class="small text-muted">{{ $case->updated_at->format('Y-m-d') }}</td>
+                            </tr>
+                        @empty
+                            <tr>
+                                <td colspan="4" class="text-center py-3 text-muted">No active cases at this time.</td>
+                            </tr>
+                        @endforelse
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- Pending Cases Section -->
+        <div class="bg-secondary text-start rounded p-4 shadow mb-4">
+            <h5 class="mb-4 text-white border-bottom border-dark pb-3">
+                <i class="fa fa-hourglass-half text-warning me-2"></i>Pending Cases ({{ $pendingCases->count() }})
+            </h5>
+            <div class="table-responsive">
+                <table class="table text-start align-middle table-dark table-hover mb-0">
+                    <thead>
+                        <tr class="text-muted small text-uppercase">
+                            <th>Case ID</th>
+                            <th>Client</th>
+                            <th>Type</th>
+                            <th class="text-end">Action</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @forelse($pendingCases as $case)
+                            <tr>
+                                <td class="text-primary fw-bold small">#LEX-{{ str_pad($case->id, 4, '0', STR_PAD_LEFT) }}</td>
+                                <td class="small text-white">{{ $case->client->name ?? $case->full_name }}</td>
+                                <td class="small">{{ $case->case_type }}</td>
+                                <td class="text-end d-flex justify-content-end gap-2">
+                                    <form action="{{ route('Lawyer.cases.approve', $case->id) }}" method="POST" style="display:inline;">
+                                        @csrf
+                                        <button type="submit" class="btn btn-sm btn-success">
+                                            <i class="fa fa-check me-1"></i>Approve
+                                        </button>
+                                    </form>
+                                    <form action="{{ route('Lawyer.cases.reject', $case->id) }}" method="POST" style="display:inline;">
+                                        @csrf
+                                        <button type="submit" class="btn btn-sm btn-danger">
+                                            <i class="fa fa-times me-1"></i>Reject
+                                        </button>
+                                    </form>
+                                </td>
+                            </tr>
+                        @empty
+                            <tr>
+                                <td colspan="4" class="text-center py-3 text-muted">No pending cases.</td>
+                            </tr>
+                        @endforelse
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- Rejected Cases Section -->
+        @if($rejectedCases->count() > 0)
+        <div class="bg-secondary text-start rounded p-4 shadow mb-4">
+            <h5 class="mb-4 text-white border-bottom border-dark pb-3">
+                <i class="fa fa-times-circle text-danger me-2"></i>Rejected Cases ({{ $rejectedCases->count() }})
+            </h5>
+            <div class="table-responsive">
+                <table class="table text-start align-middle table-dark table-hover mb-0">
+                    <thead>
+                        <tr class="text-muted small text-uppercase">
+                            <th>Case ID</th>
+                            <th>Client</th>
+                            <th>Type</th>
+                            <th>Rejected Date</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach($rejectedCases as $case)
+                            <tr>
+                                <td class="text-primary fw-bold small">#LEX-{{ str_pad($case->id, 4, '0', STR_PAD_LEFT) }}</td>
+                                <td class="small text-white">{{ $case->client->name ?? $case->full_name }}</td>
+                                <td class="small">{{ $case->case_type }}</td>
+                                <td class="small text-muted">{{ $case->updated_at->format('Y-m-d') }}</td>
+                            </tr>
+                        @endforeach
+                    </tbody>
+                </table>
+            </div>
+        </div>
+        @endif
     </div>
     <!-- My Cases Section End -->
 

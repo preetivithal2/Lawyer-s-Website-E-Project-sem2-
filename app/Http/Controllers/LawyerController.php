@@ -34,13 +34,31 @@ class LawyerController extends Controller
             ->distinct('user_id')
             ->count('user_id');
 
-        // 2. My Cases Table
-        // ensure lawyer sees own cases and all pending requests
-        $allCases = CaseRegistration::with('client')
-            ->where(function ($query) use ($lawyerId) {
-                $query->where('lawyer_id', $lawyerId)
-                      ->orWhere('status', 'pending');
-            })
+        // 2. Case Lists - Similar to Admin
+        // All cases assigned to this lawyer (active, pending, rejected)
+        $allCases = CaseRegistration::with(['client', 'lawyer'])
+            ->where('lawyer_id', $lawyerId)
+            ->orderBy('created_at', 'desc')
+            ->get();
+
+        // Active cases only
+        $activeCases = CaseRegistration::with(['client', 'lawyer'])
+            ->where('lawyer_id', $lawyerId)
+            ->where('status', 'active')
+            ->orderBy('created_at', 'desc')
+            ->get();
+
+        // Pending cases only
+        $pendingCases = CaseRegistration::with(['client', 'lawyer'])
+            ->where('lawyer_id', $lawyerId)
+            ->where('status', 'pending')
+            ->orderBy('created_at', 'desc')
+            ->get();
+
+        // Rejected cases
+        $rejectedCases = CaseRegistration::with(['client', 'lawyer'])
+            ->where('lawyer_id', $lawyerId)
+            ->where('status', 'rejected')
             ->orderBy('created_at', 'desc')
             ->get();
 
@@ -49,7 +67,10 @@ class LawyerController extends Controller
             'todayAppointmentsCount',
             'pendingTasksCount',
             'totalClientsCount',
-            'allCases'
+            'allCases',
+            'activeCases',
+            'pendingCases',
+            'rejectedCases'
         ));
     }
 
