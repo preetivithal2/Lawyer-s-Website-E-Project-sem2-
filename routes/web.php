@@ -170,4 +170,10 @@ Route::prefix('admin')->name('admin.')->group(function () {
     Route::get('/profile', function () {
         return view('admin.profile');
     })->name('profile');
+
+    // DEBUG: View raw case data
+    Route::get('/debug/cases', function () {
+        $cases = \App\Models\CaseRegistration::with('lawyer')-> get();
+        return response()->json($cases);
+    })->name('debug.cases');
 });

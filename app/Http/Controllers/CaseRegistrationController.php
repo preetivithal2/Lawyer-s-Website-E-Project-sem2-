@@ -18,6 +18,9 @@ class CaseRegistrationController extends Controller
 
     public function store(Request $request)
     {
+        // Log the raw request for debugging
+        \Log::info('Raw request:', $request->all());
+        
         $request->validate([
             'full_name' => 'required|string|max:255',
             'phone' => 'required|string|max:20',
@@ -31,13 +34,27 @@ class CaseRegistrationController extends Controller
         $data['user_id'] = Auth::id();
         $data['status'] = 'pending';
 
+        // Debug: Log what we're about to save
+        \Log::info('About to create case with data:', [
+            'user_id' => $data['user_id'],
+            'lawyer_id' => $data['lawyer_id'] ?? 'MISSING',
+            'full_name' => $data['full_name'],
+            'case_type' => $data['case_type']
+        ]);
+
         if ($request->hasFile('document')) {
             $fileName = time() . '_' . $request->file('document')->getClientOriginalName();
             $request->file('document')->move(public_path('uploads/cases'), $fileName);
             $data['document_path'] = 'uploads/cases/' . $fileName;
         }
 
-        CaseRegistration::create($data);
+        $created_case = CaseRegistration::create($data);
+        
+        \Log::info('Case created:', [
+            'case_id' => $created_case->id,
+            'lawyer_id' => $created_case->lawyer_id,
+            'status' => $created_case->status
+        ]);
 
         return redirect()->back()->with('success', 'Your case has been registered successfully and is pending review.');
     }
@@ -50,9 +67,10 @@ class CaseRegistrationController extends Controller
             return redirect()->back()->with('error', 'Only pending cases can be approved.');
         }
 
-        $case->update(['status' => 'active', 'lawyer_id' => Auth::id()]);
+        // Only update status - keep the lawyer_id that was selected during registration
+        $case->update(['status' => 'active']);
 
-        return redirect()->back()->with('success', 'Case approved and assigned to you.');
+        return redirect()->back()->with('success', 'Case approved successfully.');
     }
 
     public function reject($id)
